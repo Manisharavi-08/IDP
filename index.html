@@ -1,0 +1,1096 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Classroom Dashboard</title>
+    
+<p class="system-status">
+    <span class="status-dot"></span>
+    Dashboard Active | Simulation Mode
+</p>
+
+
+<p class="live-clock">
+    🕒 <span id="liveClock">Loading time...</span>
+</p>
+
+    <style>
+ 
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: white;
+    text-align: center;
+    padding: 32px 20px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);
+}
+
+header h1 {
+    margin: 0 0 10px;
+    font-size: 30px;
+}
+
+header p {
+    margin: 8px 0;
+    color: #dbeafe;
+}
+
+h2 {
+    color: #0f172a;
+    margin-bottom: 18px;
+}
+
+h3 {
+    color: #334155;
+}
+
+section {
+    margin: 24px auto;
+    padding: 24px;
+    width: 92%;
+    max-width: 1200px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+}
+
+
+.zone-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    width: 100%;
+}
+
+
+.zone-card {
+    flex: 1;
+    min-width: 260px;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.zone-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+button {
+    padding: 10px 14px;
+    margin: 5px 4px 5px 0;
+    border: none;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+}
+
+.occupied {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.empty {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+#temperature,
+#humidity,
+#lightLevel,
+#co2 {
+    color: #1d4ed8;
+    font-weight: bold;
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .zone-container {
+    grid-template-columns: 1fr;
+}
+    header h1 {
+        font-size: 23px;
+    }
+
+    section {
+        width: 94%;
+        padding: 16px;
+    }
+
+    .zone-container {
+        flex-direction: column;
+    }
+
+    .zone-card {
+        min-width: 0;
+    }
+}
+
+/* Occupancy and device status */
+.occupied,
+.empty {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.occupied {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.empty {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+/* Environmental readings */
+#temperature,
+#humidity,
+#lightLevel,
+#co2 {
+    display: inline-block;
+    min-width: 55px;
+    padding: 4px 8px;
+    background: #eff6ff;
+    border-radius: 6px;
+    font-size: 17px;
+}
+
+/* Keyboard accessibility */
+button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* Light and fan status badges */
+#lightA,
+#lightB,
+#fanA,
+#fanB {
+    display: inline-block;
+    min-width: 48px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+
+/* Dashboard summary cards */
+.summary-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.summary-card {
+    flex: 1;
+    min-width: 180px;
+    padding: 18px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.summary-card h3 {
+    margin-top: 0;
+    font-size: 15px;
+    color: #475569;
+}
+
+.summary-card p {
+    margin-bottom: 0;
+    font-size: 30px;
+    font-weight: bold;
+    color: #1d4ed8;
+}
+
+
+/* System status indicator */
+.system-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 9px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #dcfce7;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+}
+
+
+/* Force Zone A and Zone B side by side */
+.zone-container {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px;
+    width: 100%;
+}
+
+.zone-card {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Stack zones only on small screens */
+@media (max-width: 600px) {
+    .zone-container {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+/* Display Zone A and Zone B side by side */
+.zones {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px;
+    width: 100%;
+    align-items: start;
+}
+
+.zones .card {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Stack zones on small screens */
+@media (max-width: 600px) {
+    .zones {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+/* ===== DARK BLUE DASHBOARD THEME ===== */
+
+body {
+    margin: 0;
+    background: #04152b;
+    color: #e2efff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+header {
+    background: #061b36;
+    color: #f0f7ff;
+    border-bottom: 2px solid #087de0;
+    padding: 25px;
+}
+
+header p {
+    color: #8ecbff;
+}
+
+/* Section panels */
+section {
+    background: #071c37;
+    border: 1px solid #123d68;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+h2, h3 {
+    color: #b9dcff;
+}
+
+/* Zone A and Zone B side by side */
+.zones {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px;
+    width: 100%;
+    align-items: stretch;
+}
+
+/* Individual zone boxes */
+.zones .card {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 22px;
+    background: #0a2342;
+    border: 1px solid #087de0;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+}
+
+/* Blue buttons */
+button {
+    background: #075ac0;
+    color: #ffffff;
+    border: 1px solid #168bff;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #087de0;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+    .zones {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
+/* ===== PROFESSIONAL ZONE PANELS ===== */
+
+.zones .card {
+    background: linear-gradient(145deg, #0b2545, #06182e);
+    border: 1px solid #087de0;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 0 14px rgba(0, 125, 224, 0.10);
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.zones .card:hover {
+    border-color: #21c8ff;
+    box-shadow: 0 0 20px rgba(33, 200, 255, 0.15);
+}
+
+.zones .card h2 {
+    color: #45caff;
+    font-size: 24px;
+    margin-top: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #17466f;
+}
+
+/* Spacing between occupancy and device rows */
+.zones .card p {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(70, 150, 220, 0.15);
+    color: #d8eaff;
+}
+
+/* Rounded status badges */
+.occupied,
+.empty,
+#lightA,
+#lightB,
+#fanA,
+#fanB {
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-weight: 700;
+}
+
+/* Keep action buttons neat */
+.zones .card button {
+    margin: 6px 4px 0 0;
+    min-height: 40px;
+}
+
+/* Prevent long content from breaking the cards */
+.zones .card {
+    overflow-wrap: break-word;
+}
+
+/* ===== ENVIRONMENTAL MONITORING ===== */
+
+#temperature,
+#humidity,
+#lightLevel,
+#co2 {
+    display: inline-block;
+    min-width: 55px;
+    padding: 8px 12px;
+    margin: 5px 0;
+    background: #0c2b50;
+    border: 1px solid #087de0;
+    border-radius: 8px;
+    color: #45caff;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Sensor section headings */
+section h2 {
+    color: #45caff;
+    letter-spacing: 0.5px;
+}
+
+/* Environmental labels */
+section p {
+    color: #d8eaff;
+}
+
+/* Status indicator */
+.system-status {
+    color: #42f5bd;
+    font-weight: 600;
+}
+
+/* Green status dot */
+.status-dot {
+    background: #42f5bd;
+    box-shadow: 0 0 10px rgba(66, 245, 189, 0.7);
+}
+
+/* Footer */
+footer {
+    background: #061b36;
+    color: #8ecbff;
+    border-top: 1px solid #17466f;
+    padding: 22px;
+    text-align: center;
+}
+
+/* ===== DASHBOARD SUMMARY TILES ===== */
+
+.summary-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+}
+
+.summary-card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 22px;
+    background: linear-gradient(145deg, #0b2545, #06182e);
+    border: 1px solid #087de0;
+    border-radius: 12px;
+    text-align: center;
+    transition: border-color 0.25s, transform 0.25s;
+}
+
+.summary-card:hover {
+    border-color: #21c8ff;
+    transform: translateY(-3px);
+}
+
+.summary-card h3 {
+    color: #8ecbff;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.summary-card p {
+    color: #45caff;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+@media (max-width: 650px) {
+    .summary-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== OVERALL DASHBOARD LAYOUT ===== */
+
+body {
+    background: #041225;
+    line-height: 1.6;
+}
+
+/* Consistent page spacing */
+section {
+    width: 94%;
+    max-width: 1500px;
+    margin: 22px auto;
+    padding: 22px;
+    box-sizing: border-box;
+}
+
+/* Make the zone panels equal in width */
+.zones {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px;
+}
+
+/* Clear separation between dashboard sections */
+section + section {
+    margin-top: 24px;
+}
+
+/* Header */
+header {
+    padding: 28px 4%;
+    text-align: left;
+}
+
+/* Footer */
+footer {
+    margin-top: 24px;
+    border-top: 1px solid #17466f;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 650px) {
+    section {
+        width: 96%;
+        padding: 15px;
+    }
+
+    header {
+        padding: 22px 4%;
+        text-align: center;
+    }
+
+    .zones {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ===== SENSOR TILE LAYOUT ===== */
+
+.sensors {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.sensor-card {
+    min-width: 0;
+    padding: 22px 12px;
+    text-align: center;
+    background: linear-gradient(145deg, #0b2b50, #071a31);
+    border: 1px solid #14558a;
+    border-radius: 14px;
+    box-shadow: 0 0 14px rgba(0, 125, 224, 0.08);
+    transition: 0.25s;
+}
+
+.sensor-card:hover {
+    border-color: #28c7fa;
+    transform: translateY(-4px);
+    box-shadow: 0 0 18px rgba(40, 199, 250, 0.15);
+}
+
+.sensor-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.sensor-card h3 {
+    color: #9acfff;
+    font-size: 14px;
+    margin: 5px 0 12px;
+}
+
+.sensor-card p {
+    margin: 0;
+    color: #45caff;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.sensor-mode {
+    margin-top: 18px;
+    color: #8ecbff;
+    font-size: 13px;
+}
+
+@media (max-width: 750px) {
+    .sensors {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 400px) {
+    .sensors {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== DEVICE STATUS INDICATORS ===== */
+
+#lightA,
+#lightB,
+#fanA,
+#fanB {
+    display: inline-block;
+    min-width: 48px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    transition: 0.25s;
+}
+
+/* ON status */
+#lightA:where(:not(:empty)),
+#lightB:where(:not(:empty)),
+#fanA:where(:not(:empty)),
+#fanB:where(:not(:empty)) {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Green when JavaScript sets the ON color */
+#lightA[style*="rgb(22, 101, 52)"],
+#lightB[style*="rgb(22, 101, 52)"],
+#fanA[style*="rgb(22, 101, 52)"],
+#fanB[style*="rgb(22, 101, 52)"] {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Occupancy badges */
+.occupied {
+    background: #dcfce7;
+    color: #166534;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.empty {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+
+.zones .card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.zones .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 200, 255, 0.15);
+}
+
+
+.live-clock {
+    color: #67e8f9;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+body {
+    background:
+        linear-gradient(
+            rgba(2, 12, 35, 0.65),
+            rgba(2, 12, 35, 0.80)
+        ),
+        url("classrom_image.png");
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+}
+
+
+
+/* Make the large dashboard boxes transparent glass */
+section,
+.zones,
+.zones .card {
+    background: rgba(8, 35, 75, 0.18) !important;
+    background-color: rgba(8, 35, 75, 0.18) !important;
+    border: 1px solid rgba(120, 220, 255, 0.35) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+/* Make the three overview boxes transparent too */
+.summary-card {
+    background: rgba(8, 35, 75, 0.18) !important;
+    background-color: rgba(8, 35, 75, 0.18) !important;
+    border: 1px solid rgba(120, 220, 255, 0.40) !important;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+/* Make environmental sensor boxes transparent */
+.sensor-card {
+    background: rgba(8, 35, 75, 0.18) !important;
+    background-color: rgba(8, 35, 75, 0.18) !important;
+    border: 1px solid rgba(120, 220, 255, 0.40) !important;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+
+
+/* Transparent glass header */
+header {
+    background: rgba(5, 25, 58, 0.22) !important;
+    background-color: rgba(5, 25, 58, 0.22) !important;
+    border-bottom: 1px solid rgba(80, 220, 255, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Logo and title layout */
+.brand-heading {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    text-align: left;
+}
+
+/* Glowing classroom logo */
+.brand-logo {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    background: rgba(0, 190, 255, 0.12);
+    border: 1px solid rgba(80, 220, 255, 0.65);
+    border-radius: 18px;
+    box-shadow: 0 0 18px rgba(0, 200, 255, 0.18);
+}
+
+/* Main title */
+.brand-heading h1 {
+    margin: 0;
+    color: #e0f7ff;
+    font-size: 30px;
+}
+
+/* Subtitle */
+.brand-heading p {
+    margin: 8px 0 0;
+    color: #8beaff;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .brand-heading {
+        gap: 12px;
+    }
+
+    .brand-logo {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        font-size: 28px;
+    }
+
+    .brand-heading h1 {
+        font-size: 21px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+        
+<div class="brand-heading">
+    <div class="brand-logo">🌿</div>
+    <div>
+        <h1>Smart Classroom Monitoring System</h1>
+        <p>Zone-Aware, Privacy-Preserving Smart Classroom</p>
+    </div>
+</div>
+
+        
+    </header>
+
+    
+<section>
+    <h2>Dashboard Overview</h2>
+
+    <div class="summary-container">
+        <div class="summary-card">
+            <h3>Occupied Zones</h3>
+            <p><span id="zoneCount">0</span> / 2</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Lights ON</h3>
+            <p><span id="lightCount">0</span></p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Fans ON</h3>
+            <p><span id="fanCount">0</span></p>
+        </div>
+    </div>
+</section>
+
+
+   
+<div class="zones">
+    <div class="card">
+        <h2>Zone A</h2>
+        <p>Occupancy:
+            <span id="occupancyA" class="empty">Empty</span>
+        </p>
+        <p>Light Status: <span id="lightA">OFF</span></p>
+        <p>Fan Status: <span id="fanA">OFF</span></p>
+        
+<button onclick="toggleDevice('lightA')">Toggle Light</button>
+<button onclick="toggleDevice('fanA')">Toggle Fan</button>
+
+        <button onclick="enterZone('A')">Person Entered</button>
+        <button onclick="leaveZone('A')">Person Left</button>
+    </div>
+
+    <div class="card">
+        <h2>Zone B</h2>
+        <p>Occupancy:
+            <span id="occupancyB" class="empty">Empty</span>
+        </p>
+        <p>Light Status: <span id="lightB">OFF</span></p>
+        <p>Fan Status: <span id="fanB">OFF</span></p>
+        
+<button onclick="toggleDevice('lightB')">Toggle Light</button>
+<button onclick="toggleDevice('fanB')">Toggle Fan</button>
+
+        <button onclick="enterZone('B')">Person Entered</button>
+        <button onclick="leaveZone('B')">Person Left</button>
+    </div>
+</div>
+
+
+
+<div class="sensors">
+
+    <div class="sensor-card">
+        <div class="sensor-icon">🌡️</div>
+        <h3>Temperature</h3>
+        <p><span id="temperature">28</span> °C</p>
+    </div>
+
+    <div class="sensor-card">
+        <div class="sensor-icon">💧</div>
+        <h3>Humidity</h3>
+        <p><span id="humidity">60</span> %</p>
+    </div>
+
+    <div class="sensor-card">
+        <div class="sensor-icon">☀️</div>
+        <h3>Light Level</h3>
+        <p><span id="lightLevel">450</span> lux</p>
+    </div>
+
+    <div class="sensor-card">
+        <div class="sensor-icon">🌫️</div>
+        <h3>CO₂ Level</h3>
+        <p><span id="co2">600</span> ppm</p>
+    </div>
+
+</div>
+
+<p class="sensor-mode">
+    <strong>Mode:</strong> Simulated Sensor Data
+</p>
+
+
+
+
+<script>
+
+function enterZone(zone) {
+    document.getElementById("occupancy" + zone).textContent = "Occupied";
+    document.getElementById("occupancy" + zone).className = "occupied";
+
+    let light = document.getElementById("light" + zone);
+    let fan = document.getElementById("fan" + zone);
+
+    light.textContent = "ON";
+    fan.textContent = "ON";
+
+    updateDeviceColor(light);
+    updateDeviceColor(fan);
+
+    updateSummary();
+}
+
+
+
+function leaveZone(zone) {
+    document.getElementById("occupancy" + zone).textContent = "Empty";
+    document.getElementById("occupancy" + zone).className = "empty";
+
+    let light = document.getElementById("light" + zone);
+    let fan = document.getElementById("fan" + zone);
+
+    light.textContent = "OFF";
+    fan.textContent = "OFF";
+
+    updateDeviceColor(light);
+    updateDeviceColor(fan);
+    updateSummary();
+}
+
+
+    
+
+function toggleDevice(device) {
+    let status = document.getElementById(device);
+
+    if (status.textContent === "OFF") {
+        status.textContent = "ON";
+    } else {
+        status.textContent = "OFF";
+    }
+
+    updateDeviceColor(status);
+    updateSummary();
+}
+
+
+
+function updateDeviceColor(status) {
+    if (status.textContent.trim() === "ON") {
+        status.style.backgroundColor = "#14532d";
+        status.style.color = "#86efac";
+        status.style.border = "1px solid #22c55e";
+        status.style.boxShadow = "0 0 10px rgba(34, 197, 94, 0.2)";
+    } else {
+        status.style.backgroundColor = "#450a0a";
+        status.style.color = "#fca5a5";
+        status.style.border = "1px solid #ef4444";
+        status.style.boxShadow = "0 0 10px rgba(239, 68, 68, 0.15)";
+    }
+}
+
+
+
+function updateSummary() {
+    let occupiedZones = 0;
+    let lightsOn = 0;
+    let fansOn = 0;
+
+    if (document.getElementById("occupancyA").textContent === "Occupied") {
+        occupiedZones++;
+    }
+
+    if (document.getElementById("occupancyB").textContent === "Occupied") {
+        occupiedZones++;
+    }
+
+    if (document.getElementById("lightA").textContent === "ON") {
+        lightsOn++;
+    }
+
+    if (document.getElementById("lightB").textContent === "ON") {
+        lightsOn++;
+    }
+
+    if (document.getElementById("fanA").textContent === "ON") {
+        fansOn++;
+    }
+
+    if (document.getElementById("fanB").textContent === "ON") {
+        fansOn++;
+    }
+
+    document.getElementById("zoneCount").textContent = occupiedZones;
+    document.getElementById("lightCount").textContent = lightsOn;
+    document.getElementById("fanCount").textContent = fansOn;
+}
+updateSummary();
+
+</script>
+
+
+<script>
+    function updateSensors() {
+        document.getElementById("temperature").textContent =
+            (26 + Math.random() * 5).toFixed(1);
+
+        document.getElementById("humidity").textContent =
+            Math.floor(50 + Math.random() * 21);
+
+        document.getElementById("lightLevel").textContent =
+            Math.floor(300 + Math.random() * 401);
+
+        document.getElementById("co2").textContent =
+            Math.floor(500 + Math.random() * 301);
+    }
+
+    updateSensors();
+    setInterval(updateSensors, 3000);
+
+
+    
+function updateClock() {
+    let now = new Date();
+
+    document.getElementById("liveClock").textContent =
+        now.toLocaleTimeString();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+</script>
+
+
+<footer>
+    <p><strong>Zone-Aware, Privacy-Preserving Smart Classroom</strong></p>
+    <p>Smart Monitoring • Energy Efficiency • Privacy Awareness</p>
+    <p>Prototype Dashboard | Simulation Mode</p>
+</footer>
+
+
+</body>
+</html>
